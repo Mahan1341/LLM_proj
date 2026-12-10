@@ -1,0 +1,4 @@
+jsonschema>=4.23,<5
+
+# Optional, for PDF re-extraction
+pymupdf==1.26.7
