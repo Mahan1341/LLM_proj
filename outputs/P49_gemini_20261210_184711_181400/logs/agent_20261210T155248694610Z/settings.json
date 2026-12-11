@@ -1,0 +1,15 @@
+{
+  "method": "agent",
+  "model": "gemini-3.5-flash-lite",
+  "temperature": 0.0,
+  "max_output_tokens": 4096,
+  "json_mode": false,
+  "config": {
+    "top_k": 12,
+    "check_k": 20,
+    "max_chars": 160000,
+    "no_self_check": false
+  },
+  "input": "data/development/P49_inputs.jsonl",
+  "output": "outputs\\P49_gemini_20261210_184711_181400\\P49_agent_raw.jsonl"
+}
