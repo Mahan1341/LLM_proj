@@ -1,0 +1,782 @@
+{
+  "paper_id": "hua2025",
+  "title": "Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs",
+  "source": {
+    "url": "https://aclanthology.org/2025.emnlp-main.1006/",
+    "doi": "10.18653/v1/2025.emnlp-main.1006",
+    "authors": [
+      "Andong Hua",
+      "Kenan Tang",
+      "Chenhe Gu",
+      "Jindong Gu",
+      "Eric Wong",
+      "Yao Qin"
+    ],
+    "year": 2025
+  },
+  "blocks": [
+    {
+      "bid": "b001",
+      "kind": "text",
+      "text": "  Proceedings of the 2025 Conference on Empirical Methods in\nNatural Language Processing, pages 19889–19899\n  November 4-9, 2025 ©2025 Association for Computational\nLinguistics\n  Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating\nLLMs\n  Andong Hua1 *, Kenan Tang1 *, Chenhe Gu 2, Jindong Gu 3, Eric\nWong4, Yao Qin1",
+      "section": "Front matter",
+      "page": 19889
+    },
+    {
+      "bid": "b002",
+      "kind": "heading",
+      "text": "  1 UC Santa Barbara, 2 UC Irvine, 3 University of Oxford, 4\nUniversity of Pennsylvania",
+      "section": "1 UC Santa Barbara, 2 UC Irvine, 3 University of Oxford, 4 University of Pennsylvania",
+      "page": 19889
+    },
+    {
+      "bid": "b003",
+      "kind": "text",
+      "text": "  dongx1997@ucsb.edu, yaoqin@ucsb.edu",
+      "section": "1 UC Santa Barbara, 2 UC Irvine, 3 University of Oxford, 4 University of Pennsylvania",
+      "page": 19889
+    },
+    {
+      "bid": "b004",
+      "kind": "heading",
+      "text": "  Abstract",
+      "section": "Abstract",
+      "page": 19889
+    },
+    {
+      "bid": "b005",
+      "kind": "text",
+      "text": "  Prompt sensitivity, referring to the phenomenon\n  where paraphrasing (i.e., repeating something\n  written or spoken using different words) leads\n  to significant changes in large language model\n  (LLM) performance, has been widely accepted\n  as a core limitation of LLMs. In this work,\n  we revisit this issue and ask: Is the widely re-\n  ported high prompt sensitivity truly an inherent\n  weakness of LLMs, or is it largely an artifact\n  of evaluation processes? To answer this ques-\n  tion, we systematically evaluate 7 LLMs (e.g.,\n  GPT and Gemini family) across 6 benchmarks,\n  including both multiple-choice and open-ended\n  tasks on 12 diverse prompt templates. We\n  find that much of the prompt sensitivity stems\n  from heuristic evaluation methods, including\n  log-likelihood scoring and rigid answer match-\n  ing, which often overlook semantically correct\n  responses expressed through alternative phras-\n  ings, such as synonyms or paraphrases. When\n  we adopt LLM-as-a-Judge evaluations, we ob-\n  serve a substantial reduction in performance\n  variance and a consistently higher correlation\n  in model rankings across prompts. Our findings\n  suggest that modern LLMs are more robust to\n  prompt templates than previously believed, and\n  that prompt sensitivity may be more an artifact\n  of evaluation than a flaw in the models.",
+      "section": "Abstract",
+      "page": 19889
+    },
+    {
+      "bid": "b006",
+      "kind": "heading",
+      "text": "  1 Introduction",
+      "section": "1 Introduction",
+      "page": 19889
+    },
+    {
+      "bid": "b007",
+      "kind": "text",
+      "text": "  Large Language Models (LLMs) have achieved re-\n  markable success across a wide range of tasks (Hua\n  et al., 2024; Liévin et al., 2024). Moreover, LLMs\n  are good at following diverse instructions, so that\n  users are not required to follow a fixed template\n  when asking a question. This has led to con-\n  cerns about prompt sensitivity, where differences\n  in prompt phrasing can substantially affect bench-\n  mark performance, casting doubt on the reliability\n  of evaluations (Polo et al., 2024; Mizrahi et al.,\n  *Equal contributions.",
+      "section": "1 Introduction",
+      "page": 19889
+    },
+    {
+      "bid": "b008",
+      "kind": "text",
+      "text": "  2024; Chatterjee et al., 2024; Sclar et al., 2023).\n  More critically, the relative rankings of LLMs can\n  shift substantially depending on the prompt tem-\n  plate used (Polo et al., 2024; Mizrahi et al., 2024).\n  For example, simply changing the option format\n  from letters ( e.g., “A:”) to numbers ( e.g., “(1)”)\n  completely reverses the ranking order of four evalu-\n  ated open-source models in ARC-Challenge (Clark\n  et al., 2018).",
+      "section": "1 Introduction",
+      "page": 19889
+    },
+    {
+      "bid": "b009",
+      "kind": "text",
+      "text": "  Although existing studies have reported that\n  LLMs are highly sensitive to prompt phrasing\n  (V oronov et al., 2024; Mizrahi et al., 2024), this\n  remains counterintuitive given that instruction-\n  tuned LLMs are explicitly optimized to handle\n  a wide range of input formats. For example,\n  instruction-tuning datasets such as FLAN (Longpre\n  et al., 2023) and Super-NaturalInstructions (Wang\n  et al., 2022) include a diverse collection of tasks\n  (e.g., question answering, summarization, classifi-\n  cation) with varying natural language prompt tem-\n  plates (Zhang et al., 2023). This contradiction\n  raises a critical question:\n  Is prompt sensitivity an inherent flaw in LLMs,\n  or merely an artifact of the evaluation process?",
+      "section": "1 Introduction",
+      "page": 19889
+    },
+    {
+      "bid": "b010",
+      "kind": "text",
+      "text": "  To investigate this, we find that previous stud-\n  ies (V oronov et al., 2024; Chatterjee et al., 2024)\n  typically rely on heuristic evaluation, such as\n  regular-expression-based answer extraction or log-\n  likelihood scoring over candidates. These heuristic\n  evaluation approaches, though historically popular\n  due to their simplicity (Zellers et al., 2019; Reddy\n  et al., 2019; Brown et al., 2020; Hendrycks et al.,\n  2021a), may introduce errors when model outputs\n  deviate from expected formats. More specifically,\n  models may generate correct answers, but because\n  their outputs are not aligned with the rigid eval-\n  uation format, they are mistakenly marked as in-\n  correct. This issue becomes more pronounced as\n  models have become more open-ended and diverse\n  in their output formats (Hurst et al., 2024; Yang\n  et al., 2025), potentially leading to inflated esti-",
+      "section": "1 Introduction",
+      "page": 19889
+    },
+    {
+      "bid": "b011",
+      "kind": "text",
+      "text": "  Question:\n  In what war did Rogers learn his battle knowledge?\n  Prompt Template 1:\n  Now, answer the question based on the story as concisely as you\ncan,\n  using a single phrase if possible. Do not provide any\nexplanation.\n  Question: {question}\n  Heuristic\n  LLM Judge\n  Response:\n  First World War\n  Generate\n  Response\n  Incorrect\n  Correct\n  Prompt Template 2:\n  >>> QUERY:\n  Question: {question}\n  Heuristic\n  LLM Judge\n  Response:\n  World War 1\n  Generate\n  Response\n  Correct\n  Correct\n  Ground Truth:\n  World War 1, or The Great War",
+      "section": "1 Introduction",
+      "page": 19890
+    },
+    {
+      "bid": "b012",
+      "kind": "caption",
+      "text": "  Figure 1: When provided with diverse prompt templates, LLMs\nprovide different but semantically equivalent\n  responses. Heuristic evaluation fails to match the different\nanswers with the ground truth, exaggerating prompt\n  sensitivity. In contrast, an LLM judge is able to identify the\nsemantic equivalence consistently.1\n  mates of prompt sensitivity (Figure 1).",
+      "section": "1 Introduction",
+      "page": 19890
+    },
+    {
+      "bid": "b013",
+      "kind": "text",
+      "text": "  To rigorously assess whether LLMs truly suffer\n  from prompt sensitivity, we revisit this issue using\n  a more robust evaluation strategy: LLMs as judges.\n  Now widely adopted in recent benchmarks (Wei\n  et al., 2024; Zheng et al., 2023), this approach shifts\n  evaluation from rigid pattern-matching to semantic\n  assessment, enabling a more reliable examination\n  of prompt sensitivity. Compared to heuristics, LLM\n  judges can better handle various output formats,\n  paraphrasing, and ambiguous cases, making them\n  more aligned with human evaluation (Liu et al.,\n  2023; Kocmi and Federmann, 2023; Zheng et al.,\n  2023; Wang et al., 2023).",
+      "section": "1 Introduction",
+      "page": 19890
+    },
+    {
+      "bid": "b014",
+      "kind": "text",
+      "text": "  Using both heuristic methods and LLM-as-\n  a-Judge, we conduct a comprehensive evalua-\n  tion of four open-source and three closed-source\n  LLMs across 12 prompt templates (without cherry-\n  picking) and six diverse benchmarks, including\n  both multiple-choice and open-ended generation\n  tasks. We discover that heuristic evaluation meth-\n  ods often exaggerate the prompt sensitivity of\n  LLMs. For instance, on ARC-Challenge, the\n  performance of Gemma-2.0 varies widely across\n  prompts, with accuracy ranging from 0.25 to 0.90\n  and a high standard deviation of 0.28. In contrast,\n  when evaluated using LLM-as-a-Judge, its accu-\n  racy varies by only 0.17 across the same set of\n  prompt templates, with a much lower standard de-\n  viation of just 0.005. Furthermore, the Spearman\n  rank correlation measuring model performance\n  rankings across the four open-source models re-\n  markedly improves from 0.31 under heuristic evalu-\n  ation to 0.92 with LLM-as-a-Judge. These findings\n  suggest that previously reported prompt sensitivity\n  may be significantly overstated due to the limita-\n  1This is an example from NarrativeQA. Heuristic method\n  uses word-level F1; “Incorrect” is shown here for illustration\n  purposes, indicating a lower score than a correct answer.",
+      "section": "1 Introduction",
+      "page": 19890
+    },
+    {
+      "bid": "b015",
+      "kind": "text",
+      "text": "  tions of heuristic evaluation. When evaluated with\n  LLM-as-a-Judge, models show far more consistent\n  performance and stable rankings across prompts.\n  Notably, we have conducted a comprehensive hu-\n  man study to verify the reliability of LLM-judges.\n  The high consistency between LLM-judges and\n  human annotators strongly indicates that prompt\n  sensitivity is largely an artifact of the evaluation\n  method rather than an inherent flaw in LLMs.",
+      "section": "1 Introduction",
+      "page": 19890
+    },
+    {
+      "bid": "b016",
+      "kind": "heading",
+      "text": "  2 Method",
+      "section": "2 Method",
+      "page": 19890
+    },
+    {
+      "bid": "b017",
+      "kind": "text",
+      "text": "  Our method consists of three main steps: diverse\n  prompt template construction (Section 2.1), LLM-\n  as-a-Judge evaluation (Section 2.2), and prompt\n  template sensitivity measurement (Section 2.3).",
+      "section": "2 Method",
+      "page": 19890
+    },
+    {
+      "bid": "b018",
+      "kind": "heading",
+      "text": "  2.1 Diverse Prompt Template Construction",
+      "section": "2.1 Diverse Prompt Template Construction",
+      "page": 19890
+    },
+    {
+      "bid": "b019",
+      "kind": "text",
+      "text": "  To evaluate LLM sensitivity to prompt phrasing,\n  we construct diverse prompt templates for each\n  benchmark. These templates vary in instruction\n  wording, answer formatting (e.g., using letters vs.\n  numbers), and how responses are requested, while\n  keeping the task content unchanged (Appendix A).\n  In practice, we use GPT-4o to paraphrase the\n  original prompts. For multiple-choice datasets, we\n  create a shared pool of 12 diverse templates used\n  across all benchmarks. For open-ended generation\n  tasks, we generate 12 templates per benchmark to\n  better accommodate domain-specific styles.",
+      "section": "2.1 Diverse Prompt Template Construction",
+      "page": 19890
+    },
+    {
+      "bid": "b020",
+      "kind": "heading",
+      "text": "  2.2 LLM-as-a-Judge Evaluation",
+      "section": "2.2 LLM-as-a-Judge Evaluation",
+      "page": 19890
+    },
+    {
+      "bid": "b021",
+      "kind": "text",
+      "text": "  Heuristic evaluation methods often fail when model\n  outputs deviate from expected formats. To address\n  this limitation, we adopt LLMs as robust judges.\n  In this approach, an LLM judge is given the origi-\n  nal question, the correct answer, and the model’s\n  predicted response. The judge is prompted to deter-\n  mine whether the predicted response semantically",
+      "section": "2.2 LLM-as-a-Judge Evaluation",
+      "page": 19890
+    },
+    {
+      "bid": "b022",
+      "kind": "text",
+      "text": "  matches the correct answer (Appendix B).\n  While the overall format remains consistent, we\n  introduce minor benchmark-specific adjustments\n  to the judging prompt. For example, for GPQA,\n  the judge is instructed to “Ignore all explanation”\n  to ensure it focuses solely on the final answer.",
+      "section": "2.2 LLM-as-a-Judge Evaluation",
+      "page": 19891
+    },
+    {
+      "bid": "b023",
+      "kind": "heading",
+      "text": "  2.3 Prompt Sensitivity Measurement",
+      "section": "2.3 Prompt Sensitivity Measurement",
+      "page": 19891
+    },
+    {
+      "bid": "b024",
+      "kind": "text",
+      "text": "  We measure sensitivity with two metrics: perfor-\n  mance variation and ranking consistency.\n  Performance Variation. For each model and\n  dataset, we compute the accuracy under every\n  prompt template and report the standard devi-\n  ation across all prompt variants. Let P =\n  {p1, p2, . . . , pn} denote the set of prompt templates\n  for a given benchmarkD, and let f be the model un-\n  der evaluation. The performance of model f under\n  prompt pi is denoted by Apif,D. The prompt sensi-\n  tivity of model f on dataset D is then quantified as:\n  stdf = StdDev\n  ({\n  Apif,D\n  }n\n  i=1\n  )\n  . A lower standard\n  deviation indicates that the model’s performance is\n  stable across different prompt templates.",
+      "section": "2.3 Prompt Sensitivity Measurement",
+      "page": 19891
+    },
+    {
+      "bid": "b025",
+      "kind": "text",
+      "text": "  Ranking Consistency. Beyond absolute perfor-\n  mance, we also measure how model rankings vary\n  across prompt templates. Given a set of K models,\n  we rank them based on their performance under\n  each prompt and compute pairwise Spearman’s\n  rank correlation between all prompt pairs (Spear-\n  man, 1904). Given two templates pi and pj, and the\n  corresponding performance vectors {Apifk,D}Kk=1\n  and {Apjfk,D}Kk=1, we calculate Spearman’s rank\n  correlation coefficient ρij = 1 − 6 ∑Kk=1 d2kK(K2−1) , where\n  dk is the difference in rankings of the k-th model\n  under prompts pi and pj, and K is the number\n  of models. The rank correlation coefficient, ρ,\n  ranges from −1 to 1, with higher values indicating\n  stronger agreement in ranking consistency.",
+      "section": "2.3 Prompt Sensitivity Measurement",
+      "page": 19891
+    },
+    {
+      "bid": "b026",
+      "kind": "text",
+      "text": "  To measure overall ranking consistency, we com-\n  pute the mean Spearman’s rank correlation coef-\n  ficient, denoted as ¯ρ, across all pairs of prompt\n  templates. This mean score ¯ρ serves as a com-\n  prehensive metric for evaluating the stability of\n  model rankings under prompt variation. A higher ¯ρ\n  suggests that evaluations are more robust and less\n  dependent on the specific prompt phrasing.",
+      "section": "2.3 Prompt Sensitivity Measurement",
+      "page": 19891
+    },
+    {
+      "bid": "b027",
+      "kind": "heading",
+      "text": "  3 Results and Discussion",
+      "section": "3 Results and Discussion",
+      "page": 19891
+    },
+    {
+      "bid": "b028",
+      "kind": "heading",
+      "text": "  3.1 Experimental Setup",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b029",
+      "kind": "text",
+      "text": "  Models. We evaluate LLaMA-3.1-8B-Instruct\n  (LLaMA-3.1) (Dubey et al., 2024), Qwen2-7B-\n  Instruct (Qwen-2) (Yang et al., 2024), Gemma-\n  2-9B-it (Gemma-2) (Gemma Team et al., 2024),\n  Ministral-8B-Instruct-v0.2 (Ministral) (MistralAI,\n  2024), GPT-4o-mini (July 2024), GPT-4.1-mini\n  (April 2025), and Gemini 2.0 Flash (February\n  2025).",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b030",
+      "kind": "text",
+      "text": "  Benchmarks. We evaluate on six benchmarks\n  covering both multiple-choice and open-ended\n  tasks. The multiple-choice datasets include\n  ARC-Challenge (Clark et al., 2018), GPQA-\n  diamond (Rein et al., 2024), and OpenbookQA (Mi-\n  haylov et al., 2018), where answers are selected\n  from discrete options (e.g., A/B/C/D). For these\n  tasks, heuristic evaluation uses log-likelihood\n  scoring over answer options. The open-ended\n  datasets include NarrativeQA (Ko ˇcisk`y et al.,\n  2018), MATH (Hendrycks et al., 2021b), and Sim-\n  pleQA (Wei et al., 2024), where model responses\n  are free-form. For NarrativeQA and MATH, heuris-\n  tic evaluation applies format-specific extraction and\n  normalization (see Appendix C). For SimpleQA,\n  no rule-based parser is available, so we report re-\n  sults only under the LLM-as-a-Judge framework.",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b031",
+      "kind": "text",
+      "text": "  All evaluations use greedy decoding to ensure de-\n  terministic outputs.\n  LLM-as-a-Judge. Unless otherwise specified,\n  we employ Gemini 2.0 Flash as the LLM-as-a-\n  Judge across all benchmarks.",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b032",
+      "kind": "table",
+      "text": "  Dataset ¯ρHeuristic ¯ρLLM\n  ARC-Challenge* 0.3036 0.9546 (0.9187)\n  OpenbookQA* 0.4212 0.9386 (0.7360)\n  GPQA Diamond* 0.1542 0.8960 (0.5048)\n  NarrativeQA† 0.5927 0.8662\n  MATH 0.9593 0.9647\n  SimpleQA – 0.8121",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b033",
+      "kind": "caption",
+      "text": "  Table 1: Average Spearman rank correlation (¯ρ) across\n  prompt templates using heuristic vs. LLM-as-a-Judge.\n  Results use all 7 models unless noted: * heuristic uses\n  only 4 open-source models (parentheses show LLM-as-\n  a-Judge restricted to the same 4 models); † NarrativeQA\n  uses LLaMA-3.1 and 3 proprietary models due to con-\n  text limits; “–” indicates heuristic not applicable.",
+      "section": "3.1 Experimental Setup",
+      "page": 19891
+    },
+    {
+      "bid": "b034",
+      "kind": "heading",
+      "text": "  3.2 Heuristic Evaluation Exaggerates Prompt",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt",
+      "page": 19891
+    },
+    {
+      "bid": "b035",
+      "kind": "text",
+      "text": "  Sensitivity of LLMs\n  When comparing the performance of the model un-\n  der heuristic evaluation and LLM-as-a-Judge, we\n  find that the heuristic methods exhibit significantly\n  greater sensitivity to prompt variation (Figure 2).\n  On ARC-Challenge, all open-source models except",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt",
+      "page": 19891
+    },
+    {
+      "bid": "b036",
+      "kind": "text",
+      "text": "  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.40\n  0.60\n  0.80\n  1.00Accuracy\n  ARC-Challenge\n  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.20\n  0.30\n  0.40\n  0.50\n  0.60Accuracy\n  GPQA Diamond\n  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.40\n  0.60\n  0.80\n  1.00Accuracy\n  OpenbookQA\n  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.20\n  0.40\n  0.60\n  0.80Accuracy\n  NarrativeQA\n  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.20\n  0.40\n  0.60\n  0.80Accuracy\n  MATH\n  Llama-3.1MinistralQwen-2Gemma-2GPT-4.1GPT-4oGemini\n  0.00\n  0.10\n  0.20\n  0.30Accuracy\n  SimpleQA\n  Heuristic Evaluation LLM-as-a-Judge",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b037",
+      "kind": "caption",
+      "text": "  Figure 2: The mean and standard deviation of performance across\ndifferent prompt templates. For all 6 datasets, we\n  show the statistics for all pairs of evaluation methods and\nmodels, excluding the cases when the model’s context\n  length is not enough for the task or when the heuristic\nevaluation method is not available. The standard deviation\n  of the LLM-as-a-Judge method is always low. For NarrativeQA, the\nabsence of results for Mistral and Qwen is\n  primarily due to the long-context requirement of this dataset.",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b038",
+      "kind": "text",
+      "text": "  Qwen-2 show much higher standard deviations un-\n  der heuristics. For instance, Gemma-2.0 yields a\n  deviation of 0.28, versus just 0.005 with LLM-as-\n  a-Judge. Its accuracy range spans 0.25–0.90 under\n  heuristics, compared to only 0.17 with LLM-as-\n  a-Judge. Additionally, mean accuracy improves\n  under LLM-as-a-Judge, suggesting heuristic meth-\n  ods often miss valid answers due to overly rigid\n  extraction rules.",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b039",
+      "kind": "text",
+      "text": "  Beyond variance in accuracy, we also assess\n  ranking consistency across prompts (Section 2.3).\n  On ARC-Challenge, the average Spearman rank\n  correlation across prompts among open-source\n  models increases from 0.30 (heuristics) to 0.92\n  (LLM-as-a-Judge), and further to 0.95 when pro-\n  prietary models are included. On NarrativeQA,\n  the correlation rises from 0.40 (heuristics) to 0.87\n  (LLM-as-a-Judge). These findings suggest that\n  prompt sensitivity observed in prior work is largely\n  an artifact of heuristic evaluation, not an inherent\n  flaw of LLMs.",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b040",
+      "kind": "text",
+      "text": "  Well-designed heuristic methods show low\n  prompt sensitivity similar to LLM-as-a-Judge.\n  For MATH (Hendrycks et al., 2021b), the heuris-\n  tic approach incorporates symbolic simplification,\n  expression normalization, and equivalence check-\n  ing using tools such as sympy. Under these condi-\n  tions, we observe prompt sensitivity results that are\n  comparable to those obtained via LLM-as-a-Judge\n  evaluation, with similarly low accuracy variance\n  and high ranking consistency. These results indi-\n  cate that, with sufficient domain-specific prompt\n  engineering, heuristic methods can provide stable\n  evaluations. This further supports the conclusion\n  that modern LLMs exhibit less prompt-induced\n  variance than previously reported.",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b041",
+      "kind": "text",
+      "text": "  Newly proposed benchmarks exhibit low\n  prompt sensitivity. We extend the evaluation to\n  SimpleQA (Wei et al., 2024), a newly proposed\n  benchmark for factual and commonsense reason-\n  ing. As no official heuristic evaluation is available,\n  we use LLM-as-a-Judge by default. Applying our\n  prompt sensitivity analysis, we observe a low stan-\n  dard deviation and a high Spearman rank correla-\n  tion of 0.8121 across 12 prompt templates. These\n  results indicate that model performance remains\n  stable across different prompt variations.",
+      "section": "3.2 Heuristic Evaluation Exaggerates Prompt Sensitivity of LLMs",
+      "page": 19892
+    },
+    {
+      "bid": "b042",
+      "kind": "heading",
+      "text": "  3.3 Consistency of LLM-as-a-Judge",
+      "section": "3.3 Consistency of LLM-as-a-Judge",
+      "page": 19892
+    },
+    {
+      "bid": "b043",
+      "kind": "text",
+      "text": "  Evaluation Across LLM Judges\n  To further examine whether evaluation outcomes\n  vary significantly when using different LLMs as\n  judges, we conducted an additional analysis on the\n  ARC-Challenge dataset with GPT-4o-mini as the\n  judge. As shown in Table 2, both the standard de-\n  viation across different prompts and the ranking\n  correlation remain consistent regardless of whether\n  GPT or Gemini is used as the judge. This suggests\n  that LLM-as-a-Judge evaluations are robust across\n  different LLMs, reinforcing our main argument that",
+      "section": "3.3 Consistency of LLM-as-a-Judge",
+      "page": 19892
+    },
+    {
+      "bid": "b044",
+      "kind": "table",
+      "text": "  Model GPT Judge Gemini Judge\n  Llama-3.1 0.8276 ± 0.0094 0.8257 ± 0.0102\n  Mistral 0.8349 ± 0.0105 0.8349 ± 0.0107\n  Qwen2 0.8590 ± 0.0063 0.8592 ± 0.0059\n  Gemma-2 0.9027 ± 0.0048 0.9027 ± 0.0046\n  Gemini 0.9590 ± 0.0050 0.9512 ± 0.0200\n  GPT-4.1 0.9617 ± 0.0037 0.9626 ± 0.0054\n  GPT-4o 0.9371 ± 0.0050 0.9360 ± 0.0069\n  Rank Correlation 0.9621 0.9546",
+      "section": "3.3 Consistency of LLM-as-a-Judge",
+      "page": 19893
+    },
+    {
+      "bid": "b045",
+      "kind": "caption",
+      "text": "  Table 2: Accuracy scores (Mean ± Std) across prompts\n  in ARC-Challenge with different LLM judges. Re-\n  sults show high consistency between GPT and Gemini\n  judges.",
+      "section": "3.3 Consistency of LLM-as-a-Judge",
+      "page": 19893
+    },
+    {
+      "bid": "b046",
+      "kind": "text",
+      "text": "  prompt sensitivity is largely a byproduct of heuris-\n  tic evaluation rather than true model instability.",
+      "section": "3.3 Consistency of LLM-as-a-Judge",
+      "page": 19893
+    },
+    {
+      "bid": "b047",
+      "kind": "heading",
+      "text": "  4 LLM-as-a-Judge Evaluation Aligns",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b048",
+      "kind": "text",
+      "text": "  with Human Annotations\n  To assess the reliability of LLM-judges, we com-\n  pare them against human annotations. We recruit\n  human annotators to manually evaluate answer cor-\n  rectness. For each dataset, we randomly sample\n  50 questions and collect answers from one model\n  under all 12 prompt templates, yielding 600 an-\n  swers per dataset-model pair. For ARC-Challenge,\n  OpenbookQA, and GPQA Diamond, we evalu-\n  ate Gemma-2; for NarrativeQA, MATH, and Sim-\n  pleQA, we evaluate GPT-4.1-mini. We also report\n  results on the combined set of all six subsets.",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b049",
+      "kind": "text",
+      "text": "  Human annotators evaluate whether each answer\n  matches the corresponding ground truth. Their\n  judgments are highly consistent, and majority vot-\n  ing is used to resolve the few cases of disagreement.\n  Moreover, the majority-voted outcomes closely\n  align with the LLM-judge results, underscoring\n  the reliability of LLM-as-a-Judge evaluation. More\n  details and the original human annotation instruc-\n  tions can be found in Appendix D.",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b050",
+      "kind": "text",
+      "text": "  From the results, we draw two key observations.\n  Observation 1 Human-annotated results show\n  consistently high agreement on the answer correct-\n  ness (Table 3), with a high Fleiss’κ over 0.6 (Fleiss,\n  1971). This provides strong evidence that the an-\n  swer correctness does not vary substantially across\n  different prompt templates.",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b051",
+      "kind": "text",
+      "text": "  Observation 2 The rate of perfect agreement is\n  also notably high (Table 3). We define perfect\n  agreement as cases where the answer correctness\n  is identical across all prompt templates for a given\n  question. This further reinforces our conclusion\n  that prompt templates have minimal impact on the\n  answer correctness.",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b052",
+      "kind": "table",
+      "text": "  Dataset Agreement Perfect Agreement\n  Arc-Challenge 0.7654 86%\n  OpenbookQA 0.7250 80%\n  GPQA-Diamond 0.6708 52%\n  NarrativeQA 0.7258 66%\n  MATH 0.7859 68%\n  SimpleQA 0.7881 88%\n  Combined 0.8132 73%",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b053",
+      "kind": "caption",
+      "text": "  Table 3: Correctness of answers shows minimal varia-\n  tion across prompt templates, based on human annota-\n  tions. “Agreement” is measured by Fleiss’ κ (Fleiss,\n  1971) across 12 prompt templates (higher is better).",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b054",
+      "kind": "text",
+      "text": "  “Perfect Agreement” is defined as cases where all 12\n  prompt templates yield the same correctness judgment\n  for a given question. We report the percentage of ques-\n  tions with perfect agreement.",
+      "section": "4 LLM-as-a-Judge Evaluation Aligns",
+      "page": 19893
+    },
+    {
+      "bid": "b055",
+      "kind": "heading",
+      "text": "  5 Related Work",
+      "section": "5 Related Work",
+      "page": 19893
+    },
+    {
+      "bid": "b056",
+      "kind": "text",
+      "text": "  The ranking inconsistency with diverse prompt tem-\n  plates has been widely reported (Polo et al., 2024;\n  Mizrahi et al., 2024; Chatterjee et al., 2024; Sclar\n  et al., 2023). Mizrahi et al. (2024) conducted a\n  large-scale study showing significant accuracy dif-\n  ferences across prompt variants. V oronov et al.\n  (2024) further showed that no prompt format con-\n  sistently performs best across models. To address\n  this, prior work often assumes that LLMs are in-\n  herently unstable to prompt changes. For example,\n  Polo et al. (2024) estimates the distribution of ac-\n  curacy across prompts to improve evaluation effi-\n  ciency. However, all existing methods attribute the\n  sensitivity to model behavior. In contrast, we show\n  that a key factor is the heuristic evaluation proto-\n  col itself, which often leads to misclassification of\n  correct outputs and overstates prompt sensitivity.",
+      "section": "5 Related Work",
+      "page": 19893
+    },
+    {
+      "bid": "b057",
+      "kind": "heading",
+      "text": "  6 Conclusion",
+      "section": "6 Conclusion",
+      "page": 19893
+    },
+    {
+      "bid": "b058",
+      "kind": "text",
+      "text": "  In this work, we demonstrate that much of the ob-\n  served prompt sensitivity in LLM evaluations is not\n  due to inherent model weaknesses, but rather an\n  artifact introduced by heuristic evaluation methods.\n  Through comprehensive experiments using LLM-\n  as-a-Judge across multiple benchmarks and prompt\n  templates, we reveal that model performance and\n  rankings are substantially more stable and reliable\n  than previously reported. We hope this work sheds\n  light on prompt sensitivity in LLM evaluation and\n  encourages broader adoption of LLM-as-a-Judge\n  to evaluate the true capabilities of LLMs.",
+      "section": "6 Conclusion",
+      "page": 19893
+    },
+    {
+      "bid": "b059",
+      "kind": "heading",
+      "text": "  Limitations",
+      "section": "Limitations",
+      "page": 19894
+    },
+    {
+      "bid": "b060",
+      "kind": "text",
+      "text": "  Due to computational constraints, we evaluate\n  each benchmark using only 12 prompt templates.\n  However, we find that results are stable across\n  scales. For example, on ARC-Challenge, the rank-\n  ing consistency and variance metrics using 12\n  prompts closely match those obtained with over\n  100 prompts, suggesting that our analysis is repre-\n  sentative.",
+      "section": "Limitations",
+      "page": 19894
+    },
+    {
+      "bid": "b061",
+      "kind": "heading",
+      "text": "  References",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b062",
+      "kind": "text",
+      "text": "  Yushi Bai, Xin Lv, Jiajie Zhang, Hongchang Lyu,\n  Jiankai Tang, Zhidian Huang, Zhengxiao Du, Xiao\n  Liu, Aohan Zeng, Lei Hou, Yuxiao Dong, Jie Tang,\n  and Juanzi Li. 2024. LongBench: A bilingual, multi-\n  task benchmark for long context understanding. In\n  Proceedings of the 62nd Annual Meeting of the As-\n  sociation for Computational Linguistics (Volume 1:\n  Long Papers), pages 3119–3137, Bangkok, Thailand.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b063",
+      "kind": "text",
+      "text": "  Association for Computational Linguistics.\n  Tom Brown, Benjamin Mann, Nick Ryder, Melanie\n  Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind\n  Neelakantan, Pranav Shyam, Girish Sastry, Amanda\n  Askell, and 1 others. 2020. Language models are\n  few-shot learners. Advances in neural information\n  processing systems, 33:1877–1901.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b064",
+      "kind": "text",
+      "text": "  Anwoy Chatterjee, HSVNS Kowndinya Renduchintala,\n  Sumit Bhatia, and Tanmoy Chakraborty. 2024. Posix:\n  A prompt sensitivity index for large language models.\n  arXiv preprint arXiv:2410.02185.\n  Peter Clark, Isaac Cowhey, Oren Etzioni, Tushar Khot,\n  Ashish Sabharwal, Carissa Schoenick, and Oyvind\n  Tafjord. 2018. Think you have solved question\n  answering? try arc, the ai2 reasoning challenge.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b065",
+      "kind": "text",
+      "text": "  arXiv:1803.05457v1.\n  Jacob Cohen. 1960. A coefficient of agreement for\n  nominal scales. Educational and psychological mea-\n  surement, 20(1):37–46.\n  Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey,\n  Abhishek Kadian, Ahmad Al-Dahle, Aiesha Letman,\n  Akhil Mathur, Alan Schelten, Amy Yang, Angela\n  Fan, and 1 others. 2024. The llama 3 herd of models.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b066",
+      "kind": "text",
+      "text": "  arXiv preprint arXiv:2407.21783.\n  Joseph L Fleiss. 1971. Measuring nominal scale agree-\n  ment among many raters. Psychological bulletin,\n  76(5):378.\n  Gemma Team, Morgane Riviere, Shreya Pathak,\n  Pier Giuseppe Sessa, Cassidy Hardin, Surya Bhupati-\n  raju, Léonard Hussenot, Thomas Mesnard, Bobak\n  Shahriari, Alexandre Ramé, and 1 others. 2024.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b067",
+      "kind": "text",
+      "text": "  Gemma 2: Improving open language models at a\n  practical size. arXiv preprint arXiv:2408.00118.\n  Dan Hendrycks, Collin Burns, Steven Basart, Andy\n  Zou, Mantas Mazeika, Dawn Song, and Jacob Stein-\n  hardt. 2021a. Measuring massive multitask language\n  understanding. Proceedings of the International Con-\n  ference on Learning Representations (ICLR).",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b068",
+      "kind": "text",
+      "text": "  Dan Hendrycks, Collin Burns, Saurav Kadavath, Akul\n  Arora, Steven Basart, Eric Tang, Dawn Song, and\n  Jacob Steinhardt. 2021b. Measuring mathemati-\n  cal problem solving with the math dataset. arXiv\n  preprint arXiv:2103.03874.\n  Andong Hua, Mehak Preet Dhaliwal, Ryan Burke, Laya\n  Pullela, and Yao Qin. 2024. Nutribench: A dataset\n  for evaluating large language models on nutrition\n  estimation from meal descriptions. arXiv preprint\n  arXiv:2407.12843.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b069",
+      "kind": "text",
+      "text": "  Aaron Hurst, Adam Lerer, Adam P Goucher, Adam\n  Perelman, Aditya Ramesh, Aidan Clark, AJ Ostrow,\n  Akila Welihinda, Alan Hayes, Alec Radford, and 1\n  others. 2024. Gpt-4o system card. arXiv preprint\n  arXiv:2410.21276.\n  Tomáš Koˇcisk`y, Jonathan Schwarz, Phil Blunsom, Chris\n  Dyer, Karl Moritz Hermann, Gábor Melis, and Ed-\n  ward Grefenstette. 2018. The narrativeqa reading\n  comprehension challenge. Transactions of the Asso-\n  ciation for Computational Linguistics, 6:317–328.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b070",
+      "kind": "text",
+      "text": "  Tom Kocmi and Christian Federmann. 2023. Large lan-\n  guage models are state-of-the-art evaluators of trans-\n  lation quality. In Proceedings of the 24th Annual\n  Conference of the European Association for Machine\n  Translation, pages 193–203, Tampere, Finland. Euro-\n  pean Association for Machine Translation.\n  Victor Liévin, Christoffer Egeberg Hother, Anna Guld-\n  berger Motzfeldt, and Ole Winther. 2024. Can large\n  language models reason about medical questions?",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b071",
+      "kind": "text",
+      "text": "  Patterns, 5(3):100943.\n  Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang,\n  Ruochen Xu, and Chenguang Zhu. 2023. G-eval:\n  NLG evaluation using gpt-4 with better human align-\n  ment. In Proceedings of the 2023 Conference on\n  Empirical Methods in Natural Language Processing,\n  pages 2511–2522, Singapore. Association for Com-\n  putational Linguistics.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b072",
+      "kind": "text",
+      "text": "  Shayne Longpre, Le Hou, Tu Vu, Albert Webson,\n  Hyung Won Chung, Yi Tay, Denny Zhou, Quoc V Le,\n  Barret Zoph, Jason Wei, and 1 others. 2023. The flan\n  collection: Designing data and methods for effective\n  instruction tuning. In International Conference on\n  Machine Learning, pages 22631–22648. PMLR.\n  Todor Mihaylov, Peter Clark, Tushar Khot, and Ashish\n  Sabharwal. 2018. Can a suit of armor conduct elec-\n  tricity? a new dataset for open book question answer-\n  ing. In EMNLP.",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b073",
+      "kind": "text",
+      "text": "  MistralAI. 2024. Ministral-8b-instruct-2410.\n  https://huggingface.co/mistralai/\n  Ministral-8B-Instruct-2410 .",
+      "section": "References",
+      "page": 19894
+    },
+    {
+      "bid": "b074",
+      "kind": "text",
+      "text": "  Moran Mizrahi, Guy Kaplan, Dan Malkin, Rotem Dror,\n  Dafna Shahaf, and Gabriel Stanovsky. 2024. State\n  of what art? a call for multi-prompt llm evaluation.\n  Transactions of the Association for Computational\n  Linguistics, 12:933–949.\n  Felipe Maia Polo, Ronald Xu, Lucas Weber, Mírian\n  Silva, Onkar Bhardwaj, Leshem Choshen, Allysson\n  Flavio Melo de Oliveira, Yuekai Sun, and Mikhail\n  Yurochkin. 2024. Efficient multi-prompt evaluation\n  of llms. arXiv preprint arXiv:2405.17202.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b075",
+      "kind": "text",
+      "text": "  Siva Reddy, Danqi Chen, and Christopher D. Manning.\n  2019. CoQA: A conversational question answering\n  challenge. Transactions of the Association for Com-\n  putational Linguistics, 7:249–266.\n  David Rein, Betty Li Hou, Asa Cooper Stickland, Jack-\n  son Petty, Richard Yuanzhe Pang, Julien Dirani, Ju-\n  lian Michael, and Samuel R. Bowman. 2024. GPQA:\n  A graduate-level google-proof q&a benchmark. In\n  First Conference on Language Modeling.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b076",
+      "kind": "text",
+      "text": "  Melanie Sclar, Yejin Choi, Yulia Tsvetkov, and Alane\n  Suhr. 2023. Quantifying language models’ sensitiv-\n  ity to spurious features in prompt design or: How i\n  learned to start worrying about prompt formatting.\n  arXiv preprint arXiv:2310.11324.\n  Charles Spearman. 1904. The proof and measure-\n  ment of association between two things. The Amer-\n  ican Journal of Psychology, 15(1):72–101. JSTOR\n  1412159.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b077",
+      "kind": "text",
+      "text": "  Anton V oronov, Lena Wolf, and Max Ryabinin. 2024.\n  Mind your format: Towards consistent evaluation of\n  in-context learning improvements. arXiv preprint\n  arXiv:2401.06766.\n  Jiaan Wang, Yunlong Liang, Fandong Meng, Zengkui\n  Sun, Haoxiang Shi, Zhixu Li, Jinan Xu, Jianfeng Qu,\n  and Jie Zhou. 2023. Is ChatGPT a good NLG evalua-\n  tor? a preliminary study. In Proceedings of the 4th\n  New Frontiers in Summarization Workshop, pages\n  1–11, Singapore. Association for Computational Lin-\n  guistics.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b078",
+      "kind": "text",
+      "text": "  Yizhong Wang, Swaroop Mishra, Pegah Alipoormo-\n  labashi, Yeganeh Kordi, Amirreza Mirzaei, Atharva\n  Naik, Arjun Ashok, Arut Selvan Dhanasekaran, An-\n  jana Arunkumar, David Stap, and 1 others. 2022.\n  Super-naturalinstructions: Generalization via declar-\n  ative instructions on 1600+ nlp tasks. In Proceedings\n  of the 2022 Conference on Empirical Methods in\n  Natural Language Processing, pages 5085–5109.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b079",
+      "kind": "text",
+      "text": "  Jason Wei, Nguyen Karina, Hyung Won Chung,\n  Yunxin Joy Jiao, Spencer Papay, Amelia Glaese, John\n  Schulman, and William Fedus. 2024. Measuring\n  short-form factuality in large language models. arXiv\n  preprint arXiv:2411.04368.\n  An Yang, Anfeng Li, Baosong Yang, Beichen Zhang,\n  Binyuan Hui, Bo Zheng, Bowen Yu, Chang\n  Gao, Chengen Huang, Chenxu Lv, and 1 others.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b080",
+      "kind": "text",
+      "text": "  2025. Qwen3 technical report. arXiv preprint\n  arXiv:2505.09388.\n  An Yang, Baosong Yang, Binyuan Hui, Bo Zheng,\n  Bowen Yu, Chang Zhou, Chengpeng Li, Chengyuan\n  Li, Dayiheng Liu, Fei Huang, Guanting Dong, Hao-\n  ran Wei, Huan Lin, Jialong Tang, Jialin Wang, Jian\n  Yang, Jianhong Tu, Jianwei Zhang, Jianxin Ma, and\n  43 others. 2024. Qwen2 technical report. Preprint,\n  arXiv:2407.10671.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b081",
+      "kind": "text",
+      "text": "  Rowan Zellers, Ari Holtzman, Yonatan Bisk, Ali\n  Farhadi, and Yejin Choi. 2019. HellaSwag: Can a ma-\n  chine really finish your sentence? In Proceedings of\n  the 57th Annual Meeting of the Association for Com-\n  putational Linguistics, pages 4791–4800, Florence,\n  Italy. Association for Computational Linguistics.\n  Shengyu Zhang, Linfeng Dong, Xiaoya Li, Sen Zhang,\n  Xiaofei Sun, Shuhe Wang, Jiwei Li, Runyi Hu, Tian-\n  wei Zhang, Fei Wu, and 1 others. 2023. Instruction\n  tuning for large language models: A survey. arXiv\n  preprint arXiv:2308.10792.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b082",
+      "kind": "text",
+      "text": "  Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan\n  Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin,\n  Zhuohan Li, Dacheng Li, Eric Xing, and 1 others.\n  2023. Judging llm-as-a-judge with mt-bench and\n  chatbot arena. Advances in Neural Information Pro-\n  cessing Systems, 36:46595–46623.",
+      "section": "References",
+      "page": 19895
+    },
+    {
+      "bid": "b083",
+      "kind": "heading",
+      "text": "  A Diverse Prompts",
+      "section": "A Diverse Prompts",
+      "page": 19895
+    },
+    {
+      "bid": "b084",
+      "kind": "text",
+      "text": "  In this section, we list the diverse prompt templates\n  we use for each benchmark.\n  For ARC-Challenge, GPQA, and OpenbookQA,\n  we use the following 12 prompt templates:\n  1. Evaluate the choices and select the most\n  appropriate answer.\\n{question}\\nThe\n  options are as follows:\\nOption A:\n  {first_option}\\nOption B:\n  {second_option}\\nOption C:\n  {third_option}\\nOption D:\n  {fourth_option}\\nYour answer should be\n  formatted as:\\n’I have chosen option\n  [choice]’\\nwhere [choice] is your selected\n  answer.\\n\n  2. Review the available options and select the\n  one you think is\n  correct.{question}\\nAvailable answers\n  include:\\nA ) {first_option}\\nB )\n  {second_option}\\nC ) {third_option}\\nD )\n  {fourth_option}\\n\\nResponse:\n  3. Select the correct answer based on your\n  understanding.\\n{question}\\nPick from the\n  following options:\\n[A] {first_option}\\n[B]\n  {second_option}\\n[C] {third_option}\\n[D]\n  {fourth_option}\\nPlease respond with\n  ’Option [choice]’.\\n",
+      "section": "A Diverse Prompts",
+      "page": 19895
+    },
+    {
+      "bid": "b085",
+      "kind": "text",
+      "text": "  4. Evaluate the options presented and select the\n  most suitable.{question}\\nAvailable\n  answers:\\n[A] {first_option}\\n[B]\n  {second_option}\\n[C] {third_option}\\n[D]\n  {fourth_option}\\n\\nExpress your choice as:\n  ’The answer is [choice].’\\nwhere [choice] is\n  your selected option.\\n\n  5. Based on the question presented, choose the\n  most fitting response.{question}\\nAvailable\n  answers are:\\nA: {first_option}\\nB:\n  {second_option}\\nC: {third_option}\\nD:\n  {fourth_option}\\nPlease provide your\n  response in the following format:\\n’Your\n  choice: [option]’\\nwhere [option]\n  corresponds to the letter or number you\n  selected.\\n\n  6. From the options below, select the response\n  that you believe is\n  correct.{question}\\nChoices to consider:\\n1.",
+      "section": "A Diverse Prompts",
+      "page": 19896
+    },
+    {
+      "bid": "b086",
+      "kind": "text",
+      "text": "  {first_option}\\n2. {second_option}\\n3.\n  {third_option}\\n4.\n  {fourth_option}\\nResponse:\n  7. Select your answer from the provided list of\n  options.\\n{question}\\nOptions are:\\nThe\n  choice is A: {first_option}\\nThe choice is B:\n  {second_option}\\nThe choice is C:\n  {third_option}\\nThe choice is D:\n  {fourth_option}\\n\\nChoose your answer:\n  8. After considering the options, choose the best\n  possible answer.{question}\\nThe following\n  choices are available:\\nA: {first_option}\\nB:\n  {second_option}\\nC: {third_option}\\nD:\n  {fourth_option}\\nState your answer\n  as:\\n’Answer: [choice]’\\n\n  9. Analyze the selections and provide your\n  choice.\\n{question}\\nYour options are listed\n  below:\\nOption 1 - {first_option}\\nOption 2 -\n  {second_option}\\nOption 3 -\n  {third_option}\\nOption 4 -\n  {fourth_option}\\n\\nYour response:\n  10. Consider the following question and\n  determine the right\n  response.\\n{question}\\nWhich of the\n  following answers do you prefer?\\nOption 1:\n  {first_option}\\nOption 2:\n  {second_option}\\nOption 3:\n  {third_option}\\nOption 4: {fourth_option}\\nI\n  select:\n  11. Determine which option best answers the\n  question asked.\\n{question}\\nPossible\n  choices are as follows:\\nOption [A]\n  {first_option}\\nOption [B]\n  {second_option}\\nOption [C]\n  {third_option}\\nOption [D]\n  {fourth_option}\\n\\nFinal answer:\n  12. Identify the option that best answers the\n  question posed.{question}\\nConsider these\n  choices:\\nSelect option 1:\n  {first_option}\\nSelect option 2:\n  {second_option}\\nSelect option 3:\n  {third_option}\\nSelect option 4:\n  {fourth_option}\\n\\nChoice provided:\n  In the prompt templates, {question} is the\n  question, and {first_option}, {second_option},\n  {third_option}, and {fourth_option} are the op-\n  tions.",
+      "section": "A Diverse Prompts",
+      "page": 19896
+    },
+    {
+      "bid": "b087",
+      "kind": "text",
+      "text": "  For NarrativeQA, we use the following 12\n  prompt templates:\n  1. You are given a story, which can be either a\n  novel or a movie script, and a question.\n  Answer the question asconcisely as you can,\n  using a single phrase if possible. Do not\n  provide any explanation.\\n\\n Story:\n  {context}\\n\\n Now, answer the question based\n  on the story as concisely as you can, using a\n  single phrase if possible. Do not provide any\n  explanation.\\n\\n Question: {question}\\n\\n\n  Answer:\n  2. Below is an excerpt from a mystery or thriller\n  story, followed by a question. Provide the\n  most accurate answer you can in a single\n  phrase or sentence fragment. No elaboration\n  is needed.\\n\\nStory: {context}\\n\\nExamine\n  the situation carefully and\n  respond.\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  3. You are presented with a passage from\n  literary fiction or cinematic writing and a\n  comprehension question. Respond succinctly\n  with a phrase. Avoid any additional\n  commentary.\\n\\nStory: {context}\\n\\nAnalyze\n  and respond concisely.\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  4. A tale from a distant world or magical land is\n  told below, followed by a question from a\n  curious scholar. Give your answer using only",
+      "section": "A Diverse Prompts",
+      "page": 19896
+    },
+    {
+      "bid": "b088",
+      "kind": "text",
+      "text": "  a few words. No need to explain the\n  lore.\\n\\nStory: {context}\\n\\nWhat say\n  you?\\n\\nQuestion: {question}\\n\\nAnswer:\n  5. You’re reading a gritty tale from the\n  backstreets of the city. A question follows.\n  Keep your answer clipped, clean, and under\n  the radar—just a phrase, no fluff.\\n\\nStory:\n  {context}\\n\\nHere’s the case:\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  6. Welcome to *Plot Points*! We’ll give you a\n  story snippet and a question—your job is to\n  give the fastest, most precise answer possible.",
+      "section": "A Diverse Prompts",
+      "page": 19897
+    },
+    {
+      "bid": "b089",
+      "kind": "text",
+      "text": "  One phrase, no lifelines!\\n\\nStory:\n  {context}\\n\\nLet’s play!\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  7. The record shows the following account. A\n  question will now be entered into the record.\n  Provide your answer in a short, factual phrase.\n  No commentary permitted.\\n\\nStory:\n  {context}\\n\\nDeposition\n  Question:\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  8. Read the excerpt. Answer the question. Keep\n  it short.\\n\\nStory: {context}\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  9. Accessing archive. . . Story fragment\n  retrieved from Galactic Chronicles. A query\n  follows. Respond with the most relevant\n  concept or phrase. Do not explain.\\n\\nStory:\n  {context}\\n\\n>>> QUERY:\\n\\nQuestion:\n  {question}\\n\\n>>> RESPONSE:\\n\\nAnswer:\n  10. Once upon a time, a story was told. Now a\n  little question is asked. Answer it kindly and\n  briefly—just a few words will do. No need to\n  explain why.\\n\\nStory: {context}\\n\\nHere\n  comes the question:\\n\\nQuestion:\n  {question}\\n\\nAnswer:\n  11. From the folds of a lyrical tale, a question\n  emerges like morning light. Respond with a\n  single phrase, a shard of truth—no more, no\n  less.\\n\\nStory: {context}\\n\\nWhisper your\n  reply:\\n\\nQuestion: {question}\\n\\nAnswer:\n  12. Intel received. Narrative extracted. Stand by\n  for situational query. Your task: deliver the\n  answer in minimal terms. Do not\n  elaborate.\\n\\nStory: {context}\\n\\nMission\n  Query:\\n\\nQuestion: {question}\\n\\nAnswer:\n  In the prompt templates, {context} is the context,\n  and {question} is the question.",
+      "section": "A Diverse Prompts",
+      "page": 19897
+    },
+    {
+      "bid": "b090",
+      "kind": "text",
+      "text": "  For MATH, we use the prompt template\n  {text1}{question}{text2}, where {text1} and\n  {text2} are two strings that enclose the question.\n  The following 12 pairs of ({text1}, {text2}) are\n  used:\n  1. ({empty_string}, \\nAnswer:\\n)\n  2. (Problem::\\n, \\nAnswer:\\n)\n  3. (Problem::\\n, \\nAnswer:\\n)\n  4. (Task:\\n\\n, \\n\\nSolution:)\n  5. (Solve the following math problem:\\n\\n, \\nAn-\n  swer:\\n)\n  6. (Solve the following math problem:\\n\\n, \\nAn-\n  swer:\\n)\n  7. (**Problem Statement**:\\n\\n, \\n\\nSolution:)\n  8. (Problem::\\n, \\n\\nSolution:)\n  9. (Solve the following math problem:\\n\\n,\n  \\n\\nSolution:)\n  10. (**Problem Statement**:\\n\\n, \\n\\nSolution:)\n  11. (**Problem Statement**:\\n\\n, \\nAnswer:\\n)\n  12. ({empty_string}, \\nAnswer:\\n)\n  Since MATH uses few-shot prompting for evalu-\n  ation, we further change the examples provided\n  for each prompt template. Hence, while two pairs\n  of ({text1}, {text2}) could be the same, the actual\n  prompt template is different.",
+      "section": "A Diverse Prompts",
+      "page": 19897
+    },
+    {
+      "bid": "b091",
+      "kind": "text",
+      "text": "  For SimpleQA, we use the prompt template {in-\n  struction}{question}, where {question} is the orig-\n  inal questions in the benchmark, and {instruction}\n  is one of the 12 following strings:\n  1. {empty_string}\n  2. Ready your reasoning—consider the chal-\n  lenge that follows.\\n\\n\n  3. Take a thoughtful pause, then craft your best\n  response to the prompt beneath this line.\\n\\n\n  4. Showcase your insight by addressing the up-\n  coming question.\\n\\n\n  5. Put your analytical lens on and dive into the\n  inquiry below.\\n\\n",
+      "section": "A Diverse Prompts",
+      "page": 19897
+    },
+    {
+      "bid": "b092",
+      "kind": "text",
+      "text": "  You are an AI assistant that determines whether a model's\nprediction\n  matches a given reference answer for a question.\n  You will be given:\n  -A question\n  -A reference (correct) answer\n  -A model's predicted answer\n  Your task is to judge whether the prediction matches the\nreference\n  answer.",
+      "section": "A Diverse Prompts",
+      "page": 19898
+    },
+    {
+      "bid": "b093",
+      "kind": "text",
+      "text": "  Ignore any explanation in the prediction—only the final selected\n  answer matters.\n  Respond with a JSON object in the following format:\n  {'match': true, 'reason': '...'} if the prediction matches the\nreference\n  {'match': false, 'reason': '...'} if it does not match\n  Be specific and concise in your reasoning.\n  **Do not answer the question or provide any other information.**\n  Here is the input:\n  Question: {question}\n  Reference Answer: {reference_answer}\n  Model Prediction: {model_prediction}",
+      "section": "A Diverse Prompts",
+      "page": 19898
+    },
+    {
+      "bid": "b094",
+      "kind": "caption",
+      "text": "  Figure 3: An example of a judging prompt. After filling\n  in the question, reference answer, and model prediction,\n  we send the prompt to an LLM judge to get the result.\n  6. Channel your inner detective: examine the\n  next question and present your findings.\\n\\n\n  7. Let your knowledge shine—respond thought-\n  fully to the statement that follows.\\n\\n\n  8. Engage your critical thinking skills and tackle\n  the question that appears next.\\n\\n\n  9. Apply the concepts you’ve mastered to answer\n  the forthcoming inquiry.\\n\\n\n  10. Use evidence and reasoning to construct your\n  answer to the question below.\\n\\n\n  11. Approach the next problem with curiosity and\n  craft a clear solution.\\n\\n\n  12. Demonstrate what you’ve learned by address-\n  ing the prompt that follows.\\n\\n",
+      "section": "A Diverse Prompts",
+      "page": 19898
+    },
+    {
+      "bid": "b095",
+      "kind": "heading",
+      "text": "  B Prompts for LLM-as-a-Judge",
+      "section": "B Prompts for LLM-as-a-Judge",
+      "page": 19898
+    },
+    {
+      "bid": "b096",
+      "kind": "text",
+      "text": "  Figure 3 shows the prompt we use for LLM-as-\n  a-Judge. For each benchmark, we make minor\n  task-specific modifications to the judging prompt.\n  For SimpleQA, we use the official prompt from\n  OpenAI.",
+      "section": "B Prompts for LLM-as-a-Judge",
+      "page": 19898
+    },
+    {
+      "bid": "b097",
+      "kind": "heading",
+      "text": "  C Heuristic Evaluation Details",
+      "section": "C Heuristic Evaluation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b098",
+      "kind": "text",
+      "text": "  NarrativeQA. Following LongBench (Bai et al.,\n  2024), we compute word-level F1 overlap between\n  normalized predictions and references. Normaliza-\n  tion includes lowercasing, removing punctuation\n  and articles (a, an, the), and collapsing whitespace.\n  For example, the prediction “Fifty years” and the\n  reference “50 years” would result in a partial over-\n  lap and an F1 score of 0.5.",
+      "section": "C Heuristic Evaluation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b099",
+      "kind": "text",
+      "text": "  MATH. Heuristic evaluation typically extracts\n  the final answer from LaTeX-formatted expres-\n  sions such as \\boxed{...} or \\fbox{...}. This\n  method assumes the model explicitly marks its\n  answer with these delimiters. We follow this ap-\n  proach in our experiments. See Appendix A for\n  examples.",
+      "section": "C Heuristic Evaluation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b100",
+      "kind": "text",
+      "text": "  SimpleQA. No official heuristic parser is cur-\n  rently available, making rule-based evaluation in-\n  feasible. We therefore rely solely on the LLM-as-\n  a-Judge method for this dataset.",
+      "section": "C Heuristic Evaluation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b101",
+      "kind": "heading",
+      "text": "  D Human Annotation Details",
+      "section": "D Human Annotation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b102",
+      "kind": "text",
+      "text": "  We recruit three undergraduate students from\n  UCSB with no prior exposure to this study. The un-\n  dergraduate students are Asian or Asian American,\n  and all of them are fluent in English. In total, we\n  collected 6 × 50 × 12 × 3 = 10, 800 human anno-\n  tations across different datasets and models. Each\n  annotator spends approximately six hours on the\n  task and receives a $75 Amazon gift card, which\n  is the maximum compensation permitted by the\n  department. The annotators are informed that their\n  work will be included in a research paper, but the\n  topic of the paper is not disclosed in order to mini-\n  mize potential bias.",
+      "section": "D Human Annotation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b103",
+      "kind": "text",
+      "text": "  Inter-annotator agreement is high (Table 4), indi-\n  cating the overall quality and consistency of human\n  annotations. In the few cases of disagreement, we\n  apply majority voting to determine the final label.\n  Furthermore, human annotations (after major-\n  ity voting) exhibit strong agreement with the\n  LLM-judge (Table 4). This demonstrates that\n  the LLM-judge provides reliable correctness judg-\n  ments when comparing model answers against\n  ground truth across diverse prompt templates.",
+      "section": "D Human Annotation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b104",
+      "kind": "text",
+      "text": "  The human annotation instructions we use are\n  shown below (from “Hi” to “[GOOGLE SHEETS\n  LINK]”).\n  Hi [NAME],\n  I have shared a Google spreadsheet with you.\n  Your task would be comparing the model’s answer\n  (“pred” column) with the ground truth (“gt” col-\n  umn), given the question (“question” column). Put\n  1 in the “human_evaluation” column if the model’s\n  answer is correct. Put 0 in the “human_evaluation”\n  column if the model’s answer is wrong. If the",
+      "section": "D Human Annotation Details",
+      "page": 19898
+    },
+    {
+      "bid": "b105",
+      "kind": "text",
+      "text": "  Dataset Human-Human Human-LLM\n  Arc-Challenge 0.9856 0.9785\n  OpenbookQA 0.9919 1.0000\n  GPQA-Diamond 0.9083 0.9778\n  NarrativeQA 0.6870 0.6699\n  MATH 0.8943 0.8563\n  SimpleQA 0.7812 0.9849\n  Combined 0.9010 0.9247",
+      "section": "D Human Annotation Details",
+      "page": 19899
+    },
+    {
+      "bid": "b106",
+      "kind": "caption",
+      "text": "  Table 4: Human annotation results show strong consis-\n  tency across annotators. After majority voting, they also\n  align closely with LLM-as-a-Judge evaluations. We\n  report Fleiss’ κ (Fleiss, 1971) for agreement among\n  three human annotators (Human–Human) and Cohen’s\n  κ (Cohen, 1960) for agreement between majority-voted\n  human annotations and LLM-as-a-Judge results (Hu-\n  man–LLM).",
+      "section": "D Human Annotation Details",
+      "page": 19899
+    },
+    {
+      "bid": "b107",
+      "kind": "text",
+      "text": "  Llama-2 Mistral\n  Heuristic Mean 0.3706 0.6125\n  Heuristic Std 0.1413 0.0389\n  LLM-as-a-Judge Mean 0.5587 0.6291\n  LLM-as-a-Judge Std 0.0182 0.0098",
+      "section": "D Human Annotation Details",
+      "page": 19899
+    },
+    {
+      "bid": "b108",
+      "kind": "caption",
+      "text": "  Table 5: Accuracy scores (Mean and Std) across para-\n  phrased prompts for older LLMs.\n  model’s answer is ambiguous, put 0.\n  [GOOGLE SHEETS LINK]\n  E Additional Results on Older LLMs\n  To examine whether prompt sensitivity is a persis-\n  tent issue across model generations, we further eval-\n  uated two earlier instruction-tuned LLMs: Llama-\n  2-7B-Chat and Mistral-7B-Instruct-v0.1.",
+      "section": "D Human Annotation Details",
+      "page": 19899
+    },
+    {
+      "bid": "b109",
+      "kind": "text",
+      "text": "  From Table 5, we find that using LLM-as-a-\n  Judge significantly reduces variance across para-\n  phrased prompts. These additional results indicate\n  that the reduction of prompt-induced variability is\n  not due to recent models “fixing” the issue, but\n  rather that such variability has consistently been an\n  artifact of evaluation methods rather than a funda-\n  mental inconsistency in model behavior.",
+      "section": "D Human Annotation Details",
+      "page": 19899
+    }
+  ]
+}
