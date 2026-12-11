@@ -1,0 +1,28 @@
+{
+  "source": "Participant P49_author reported estimates for both participants; no contemporaneous time tracking.",
+  "unit": "minutes",
+  "measurement": "retrospective_estimate",
+  "participants": [
+    {
+      "participant_id": "P49_author",
+      "annotation_minutes_estimate": 240,
+      "cross_review_minutes_estimate": 60,
+      "baseline_correction_minutes": null,
+      "agent_correction_minutes": null
+    },
+    {
+      "participant_id": "zhumabekov",
+      "annotation_minutes_estimate": 240,
+      "cross_review_minutes_estimate": 60,
+      "baseline_correction_minutes": null,
+      "agent_correction_minutes": null
+    }
+  ],
+  "team_totals": {
+    "annotation_person_minutes_estimate": 480,
+    "cross_review_person_minutes_estimate": 120,
+    "known_person_minutes_estimate": 600
+  },
+  "per_claim_minutes": null,
+  "notes": "Cross-review estimate excludes correction of baseline and agent outputs. No per-claim allocation or confirmation of pre-LLM annotation provenance is inferred."
+}

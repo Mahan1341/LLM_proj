@@ -1,0 +1,8 @@
+{
+  "consensus": "reported by P49_author for both participants",
+  "corrections": "mechanical reconstruction from agreed reference; P49_author subsequently reported both students checked all 24 proposals and accepted them unchanged",
+  "individual_exports_available": false,
+  "correction_time_measured": false,
+  "P49_pre_llm_manual_available": false,
+  "P50_manual_original": "data/review/manual_P50_original.jsonl"
+}

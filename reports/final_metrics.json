@@ -1,0 +1,163 @@
+{
+  "reference_status": "team_consensus_reported_by_participant",
+  "original": {
+    "all": {
+      "baseline": {
+        "n": 12,
+        "correct": 7,
+        "accuracy": 0.5833333333333334,
+        "evidence_tp": 9,
+        "predicted_eids": 25,
+        "reference_eids": 41,
+        "precision": 0.36,
+        "recall": 0.21951219512195122,
+        "f1": 0.2727272727272727
+      },
+      "agent_v2": {
+        "n": 12,
+        "correct": 9,
+        "accuracy": 0.75,
+        "evidence_tp": 15,
+        "predicted_eids": 27,
+        "reference_eids": 41,
+        "precision": 0.5555555555555556,
+        "recall": 0.36585365853658536,
+        "f1": 0.4411764705882353
+      }
+    },
+    "P49": {
+      "baseline": {
+        "n": 6,
+        "correct": 2,
+        "accuracy": 0.3333333333333333,
+        "evidence_tp": 3,
+        "predicted_eids": 7,
+        "reference_eids": 24,
+        "precision": 0.42857142857142855,
+        "recall": 0.125,
+        "f1": 0.1935483870967742
+      },
+      "agent_v2": {
+        "n": 6,
+        "correct": 4,
+        "accuracy": 0.6666666666666666,
+        "evidence_tp": 9,
+        "predicted_eids": 14,
+        "reference_eids": 24,
+        "precision": 0.6428571428571429,
+        "recall": 0.375,
+        "f1": 0.47368421052631576
+      }
+    },
+    "hua2025": {
+      "baseline": {
+        "n": 6,
+        "correct": 5,
+        "accuracy": 0.8333333333333334,
+        "evidence_tp": 6,
+        "predicted_eids": 18,
+        "reference_eids": 17,
+        "precision": 0.3333333333333333,
+        "recall": 0.35294117647058826,
+        "f1": 0.34285714285714286
+      },
+      "agent_v2": {
+        "n": 6,
+        "correct": 5,
+        "accuracy": 0.8333333333333334,
+        "evidence_tp": 6,
+        "predicted_eids": 13,
+        "reference_eids": 17,
+        "precision": 0.46153846153846156,
+        "recall": 0.35294117647058826,
+        "f1": 0.4
+      }
+    }
+  },
+  "robustness": {
+    "claim_paraphrase": {
+      "n": 8,
+      "verdict_stability": 1.0,
+      "evidence_exact_rate": 0.375,
+      "mean_evidence_jaccard": 0.7083333333333334,
+      "before": {
+        "n": 8,
+        "correct": 5,
+        "accuracy": 0.625,
+        "evidence_tp": 9,
+        "predicted_eids": 19,
+        "reference_eids": 24,
+        "precision": 0.47368421052631576,
+        "recall": 0.375,
+        "f1": 0.4186046511627907
+      },
+      "after": {
+        "n": 8,
+        "correct": 5,
+        "accuracy": 0.625,
+        "evidence_tp": 10,
+        "predicted_eids": 17,
+        "reference_eids": 24,
+        "precision": 0.5882352941176471,
+        "recall": 0.4166666666666667,
+        "f1": 0.4878048780487805
+      }
+    },
+    "article_format": {
+      "n": 8,
+      "verdict_stability": 0.875,
+      "evidence_exact_rate": 0.5,
+      "mean_evidence_jaccard": 0.7479166666666667,
+      "before": {
+        "n": 8,
+        "correct": 5,
+        "accuracy": 0.625,
+        "evidence_tp": 9,
+        "predicted_eids": 19,
+        "reference_eids": 24,
+        "precision": 0.47368421052631576,
+        "recall": 0.375,
+        "f1": 0.4186046511627907
+      },
+      "after": {
+        "n": 8,
+        "correct": 4,
+        "accuracy": 0.5,
+        "evidence_tp": 12,
+        "predicted_eids": 19,
+        "reference_eids": 24,
+        "precision": 0.631578947368421,
+        "recall": 0.5,
+        "f1": 0.5581395348837209
+      }
+    },
+    "all": {
+      "n": 16,
+      "verdict_stability": 0.9375,
+      "evidence_exact_rate": 0.4375,
+      "mean_evidence_jaccard": 0.728125,
+      "before": {
+        "n": 16,
+        "correct": 10,
+        "accuracy": 0.625,
+        "evidence_tp": 18,
+        "predicted_eids": 38,
+        "reference_eids": 48,
+        "precision": 0.47368421052631576,
+        "recall": 0.375,
+        "f1": 0.4186046511627907
+      },
+      "after": {
+        "n": 16,
+        "correct": 9,
+        "accuracy": 0.5625,
+        "evidence_tp": 22,
+        "predicted_eids": 36,
+        "reference_eids": 48,
+        "precision": 0.6111111111111112,
+        "recall": 0.4583333333333333,
+        "f1": 0.5238095238095238
+      }
+    }
+  }
+}

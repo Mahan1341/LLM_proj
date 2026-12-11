@@ -1,0 +1,102 @@
+[
+  {
+    "original": {
+      "instance_id": "P49_01",
+      "paper_id": "P49",
+      "article_path": "data/papers/P49.json",
+      "claim": {
+        "text": "Paraphrasing prompts on the MMLU-Pro dataset causes accuracy fluctuations of up to 10%.",
+        "claim_type": "robustness",
+        "source_location": "Abstract, page 1 (470)"
+      }
+    },
+    "paraphrase": "On MMLU-Pro, rephrasing prompts leads to accuracy fluctuations of up to 10%."
+  },
+  {
+    "original": {
+      "instance_id": "P49_02",
+      "paper_id": "P49",
+      "article_path": "data/papers/P49.json",
+      "claim": {
+        "text": "Reordering answer choices in the AGIEval dataset results in accuracy differences of up to 6.1%.",
+        "claim_type": "robustness",
+        "source_location": "Abstract, page 1 (470)"
+      }
+    },
+    "paraphrase": "Changing the order of the answer options on AGIEval produces accuracy differences of up to 6.1%."
+  },
+  {
+    "original": {
+      "instance_id": "P49_05",
+      "paper_id": "P49",
+      "article_path": "data/papers/P49.json",
+      "claim": {
+        "text": "Across all evaluated models, prediction consistency under prompt variations is higher on AGIEval than on MMLU-Pro.",
+        "claim_type": "comparison",
+        "source_location": "Section 4.1, page 5 (474)"
+      }
+    },
+    "paraphrase": "For every model evaluated, changing prompts yields greater prediction consistency on AGIEval than on MMLU-Pro."
+  },
+  {
+    "original": {
+      "instance_id": "P49_06",
+      "paper_id": "P49",
+      "article_path": "data/papers/P49.json",
+      "claim": {
+        "text": "In the non-greedy inference experiment on MMLU-Pro, Llama-3.1 8B has a consistency rate of 54.4%, despite an accuracy variation of only 2.32%.",
+        "claim_type": "numerical_performance",
+        "source_location": "Section 4.3, page 5 (474)"
+      }
+    },
+    "paraphrase": "During non-greedy inference on MMLU-Pro, Llama-3.1 8B shows a consistency rate of 54.4%, even though its accuracy varies by only 2.32%."
+  },
+  {
+    "original": {
+      "instance_id": "01",
+      "paper_id": "hua2025",
+      "article_path": "data/papers/hua2025.json",
+      "claim": {
+        "text": "Gemma-2 accuracy on ARC-Challenge varied less when evaluated using an LLM judge.",
+        "source_location": "§1, с. 19890"
+      }
+    },
+    "paraphrase": "When an LLM judge was used for evaluation, Gemma-2 showed less variation in accuracy on ARC-Challenge."
+  },
+  {
+    "original": {
+      "instance_id": "02",
+      "paper_id": "hua2025",
+      "article_path": "data/papers/hua2025.json",
+      "claim": {
+        "text": "On ARC-Challenge, the ranking of the four open-source models became more consistent when evaluated using an LLM judge.",
+        "source_location": "§3.2, с. 19892"
+      }
+    },
+    "paraphrase": "Using an LLM judge on ARC-Challenge made the rankings of the four open-source models more consistent."
+  },
+  {
+    "original": {
+      "instance_id": "05",
+      "paper_id": "hua2025",
+      "article_path": "data/papers/hua2025.json",
+      "claim": {
+        "text": "In the human annotation study, the proportion of questions with the same correctness assessment across all 12 templates was high.",
+        "source_location": "§4, Observation 2, с. 19893"
+      }
+    },
+    "paraphrase": "A high proportion of questions in the human annotation study received identical correctness assessments across all 12 templates."
+  },
+  {
+    "original": {
+      "instance_id": "06",
+      "paper_id": "hua2025",
+      "article_path": "data/papers/hua2025.json",
+      "claim": {
+        "text": "Previously observed prompt sensitivity is largely explained by heuristic evaluation.",
+        "source_location": "§3.2, с. 19892, и §6, с. 19893"
+      }
+    },
+    "paraphrase": "Heuristic evaluation accounts for much of the prompt sensitivity observed previously."
+  }
+]

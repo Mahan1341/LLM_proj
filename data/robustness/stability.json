@@ -1,0 +1,26 @@
+{
+  "claim_paraphrase": {
+    "n": 8,
+    "verdict_unchanged": 8,
+    "verdict_stability": 1.0,
+    "evidence_exact_matches": 3,
+    "evidence_exact_rate": 0.375,
+    "mean_evidence_jaccard": 0.7083333333333334
+  },
+  "article_format": {
+    "n": 8,
+    "verdict_unchanged": 7,
+    "verdict_stability": 0.875,
+    "evidence_exact_matches": 4,
+    "evidence_exact_rate": 0.5,
+    "mean_evidence_jaccard": 0.7479166666666667
+  },
+  "all": {
+    "n": 16,
+    "verdict_unchanged": 15,
+    "verdict_stability": 0.9375,
+    "evidence_exact_matches": 7,
+    "evidence_exact_rate": 0.4375,
+    "mean_evidence_jaccard": 0.7281249999999999
+  }
+}
