@@ -1,0 +1,16 @@
+{"source_instance_id": "P49_01", "variant_instance_id": "P49_01__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_01", "variant_instance_id": "P49_01__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_02", "variant_instance_id": "P49_02__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_02", "variant_instance_id": "P49_02__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_05", "variant_instance_id": "P49_05__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_05", "variant_instance_id": "P49_05__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_06", "variant_instance_id": "P49_06__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "P49_06", "variant_instance_id": "P49_06__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "zhumabekov"}
+{"source_instance_id": "01", "variant_instance_id": "01__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "01", "variant_instance_id": "01__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "02", "variant_instance_id": "02__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "02", "variant_instance_id": "02__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "05", "variant_instance_id": "05__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "05", "variant_instance_id": "05__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "06", "variant_instance_id": "06__rephrase", "transformation": "claim_paraphrase", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
+{"source_instance_id": "06", "variant_instance_id": "06__format", "transformation": "article_format", "semantic_equivalence_checked": true, "checked_by": "P49_author"}
