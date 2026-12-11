@@ -19,4 +19,4 @@ The connectivity check is not part of the scientific experiment.
 Successful execution creates a new timestamped directory and ZIP in outputs/.
 The archive includes raw predictions and intermediate logs. If a call fails,
 partial files and logs remain in the output directory; no data are fabricated.
-No gold annotations or AI-draft annotations are provided as model inputs.
+
