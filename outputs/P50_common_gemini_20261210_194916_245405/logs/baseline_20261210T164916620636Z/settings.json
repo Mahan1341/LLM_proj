@@ -1,0 +1,15 @@
+{
+  "method": "baseline",
+  "model": "gemini-3.5-flash-lite",
+  "temperature": 0.0,
+  "max_output_tokens": 4096,
+  "json_mode": false,
+  "config": {
+    "top_k": 12,
+    "check_k": 20,
+    "max_chars": 160000,
+    "no_self_check": false
+  },
+  "input": "data/holdout/P50_inputs.jsonl",
+  "output": "outputs\\P50_common_gemini_20261210_194916_245405\\P50_llm_raw.jsonl"
+}

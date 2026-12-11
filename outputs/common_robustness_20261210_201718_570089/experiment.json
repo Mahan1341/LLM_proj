@@ -1,0 +1,32 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "temperature": 0,
+  "max_output_tokens": 4096,
+  "config": {
+    "top_k": 12,
+    "check_k": 20,
+    "max_chars": 160000,
+    "no_self_check": false
+  },
+  "original_policy": "Reuse successful original v2 predictions with identical settings; one run per variant.",
+  "hashes": {
+    "data/robustness/common_variants.json": "2837075ecf33b8ed8ef76cc0de61b0ca75a745713cccdb91d9a25e624cc5590b",
+    "data/robustness/original_predictions.jsonl": "3c6759edd2da255540846550490dda27141fe3564cb307b67da55a0afa387d13",
+    "data/robustness/inputs.jsonl": "89827a5d7e3fbf991aa172bb487a46bff4c464f5087954cec22bf49cfe29d9eb",
+    "data/robustness/manifest.jsonl": "b2f876a1b7b2bd7c9cdbe00ba85eb4483696d1a78e4dd8e2b645fe25ac7cc1e5",
+    "run.py": "2c70f55c246f64dde12d1fdfd59653aea0387236adde182c9e4a479b648189c7",
+    "src/agent.py": "6c2f709eef32de95655380825f187bafb926290fb58c212f3eb9f76fac63e6b9",
+    "src/agent_v2.py": "8e05fde8de423f0c857b5a555013896fa9e7db913797710e304027dab90ae49c",
+    "src/baseline.py": "e4cff45ab0e6a01252dfd9a6035d56da1c14e116e5c4339854c7bf4f2835ec66",
+    "src/llm_client.py": "da82dceb2046667752b1cd3b5bf1724a65734a0adcbf72e473e67a2df950f2c5",
+    "src/paper_loader.py": "da3c526ce66b03626c85273eac2acbb9859154c33d42cb3368c63e06e60450d8",
+    "src/prompts.py": "6e1a9fd96b7b40047a1a9485720a8a72739052c14ccc5dcd40311609b3cb6951",
+    "src/retrieval.py": "231e00bcb4866dc7c93f48d50861eeb986ae10bf67ea97f20c9f46965b066e79",
+    "src/validation.py": "bdb6d4dbd99414b8ec5471b224e0e19546de2d3429c06a8ac3133552834e9592",
+    "src/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/papers/P49.json": "8cbbb32bf8b1ad30dccf74a1e1f5425f3284927194211298abed5901f4cd696a",
+    "data/robustness/papers/P49_formatted.json": "f9be61493807c4757c9d5a91dd31d61fc3b453cda6a260e3e937dd7b624d2109",
+    "data/papers/hua2025.json": "cef8c36acaf20809c43be08e715387a3752563d76a7d540a10cd15f09b85279e",
+    "data/robustness/papers/hua2025_formatted.json": "8e695190ba1cc98070c919ed90b9537f8f9bb64422996c2dc131bf738d083b21"
+  }
+}
